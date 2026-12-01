@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nalam – Health and Lifestyle Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Noto+Sans+Tamil:wght@500;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F6F1;--surf:#fff;--ink:#15302A;--mut:#5D7A72;--line:#D5E2DA;--g:#1F7A5C;--w:#2F7FC1;--s:#7B5CC9;--m:#C9741A;--warn:#B3261E;--on:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1A17;--surf:#15262A;--ink:#E3F0EA;--mut:#93B0A6;--line:#26403A;--g:#4CC9A0;--w:#6AB2EE;--s:#A68BEA;--m:#F0A85A;--warn:#FF8A80;--on:#07201A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1A17;--surf:#15262A;--ink:#E3F0EA;--mut:#93B0A6;--line:#26403A;--g:#4CC9A0;--w:#6AB2EE;--s:#A68BEA;--m:#F0A85A;--warn:#FF8A80;--on:#07201A;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,"Noto Sans Tamil","Noto Sans Devanagari",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+header h1{margin:0;font-size:28px;letter-spacing:-.5px}
+header h1 span{font-family:"Noto Sans Tamil",Figtree,sans-serif;color:var(--g)}
+header p{margin:2px 0 0;color:var(--mut);font-size:14px}
+nav{display:flex;gap:4px;overflow-x:auto;margin:16px 0;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font:600 15px Figtree,sans-serif;color:var(--mut);cursor:pointer;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--g)}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--w);outline-offset:2px}
+section[hidden]{display:none}
+h2{font-size:17px;margin:24px 0 8px}
+#msgs{height:52vh;min-height:300px;overflow-y:auto;padding:4px 2px;display:flex;flex-direction:column;gap:8px}
+.b{max-width:86%;padding:10px 13px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word}
+.b.bot{background:var(--surf);border:1px solid var(--line);border-bottom-left-radius:4px;align-self:flex-start}
+.b.me{background:var(--g);color:var(--on);border-bottom-right-radius:4px;align-self:flex-end}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chips button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:14px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--g);color:var(--on);border-color:var(--g)}
+.send{display:flex;gap:6px}
+.send input{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surf)}
+.btn,.row button,.item button{background:var(--g);color:var(--on);border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer}
+.btn.alt,.item button.alt{background:var(--surf);color:var(--ink);border:1px solid var(--line)}
+.btn.bad{background:var(--warn);color:var(--on)}
+.top{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.ring{width:180px;height:180px;flex:none}
+.sc{font:700 44px Figtree,sans-serif;fill:var(--ink)}.sl{font-size:13px;fill:var(--mut)}
+.rows{flex:1;min-width:240px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row i{width:10px;height:34px;border-radius:5px;flex:none}
+.row div{flex:1}.row b{display:block}.row span{color:var(--mut);font-size:14px}
+.inl{display:flex;gap:6px;flex:none!important}.inl input{width:64px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surf)}
+.sum{margin:0}ul{padding-left:20px;margin:0}li{margin:6px 0}
+.item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item div{flex:1}.item small{color:var(--mut);display:block}
+.item.done b{text-decoration:line-through;color:var(--mut)}
+form.add{display:flex;gap:6px;flex-wrap:wrap}
+form.add input{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);flex:1;min-width:120px}
+label{display:block;margin:12px 0 4px;font-weight:600;font-size:14px}
+select,.fld{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surf)}
+.chk{display:flex;gap:8px;align-items:center;margin:10px 0;font-weight:400}
+.note{color:var(--mut);font-size:14px}
+#toast{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:12px;z-index:20}
+#toast[hidden]{display:none}
+.orb{width:150px;height:150px;border-radius:50%;background:var(--g);color:var(--on);display:flex;align-items:center;justify-content:center;font-weight:700;text-align:center;margin:26px auto;transform:scale(.7)}.sos{display:inline-block;background:var(--warn);color:var(--on);padding:10px 14px;border-radius:10px;font-weight:600;text-decoration:none}.badges{display:flex;gap:8px;flex-wrap:wrap}.bdg{border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;opacity:.5}.bdg.on{opacity:1;border-color:var(--g);background:var(--surf)}.moodrow{display:flex;max-width:520px;font-size:20px}.moodrow span{flex:1;text-align:center}.chips .em{font-size:18px}
+.big{font-size:20px;font-weight:600;min-height:64px;margin:14px 0}#thx .fld{margin-bottom:8px}#thx a,.note a{color:var(--w)}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.hc{display:flex;flex-direction:column;align-items:flex-end;gap:10px}#lng{width:auto;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surf)}.sw{display:flex;gap:8px}.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--surf);padding:0;cursor:pointer}.dot[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:1px}
+#moodpop{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}#moodpop[hidden]{display:none}.mbox{background:var(--surf);color:var(--ink);border-radius:20px;padding:22px;max-width:420px;width:100%;text-align:center}.mbox h2{margin:0 0 6px;font-size:22px}.mrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0}.mrow button{background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:10px 8px;min-width:68px;cursor:pointer;font-size:14px}.mrow button .em2{display:block;font-size:30px}
+footer{margin-top:28px;font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div id="moodpop" role="dialog" aria-modal="true" aria-labelledby="mpq" hidden><div class="mbox"><h2 id="mpq">How is your mood today?</h2><p class="note">Nalam will match its colours to how you feel.</p><div class="mrow" id="mrow"></div><button class="btn alt" id="mskip">Skip for now</button></div></div>
+<div id="toast" role="status" hidden></div>
+<main>
+<header><div><h1><span>நலம்</span> Nalam</h1><p>Your health and lifestyle assistant</p></div><div class="hc"><select id="lng" aria-label="Language"><option value="en">English</option><option value="ta">தமிழ்</option><option value="hi">हिन्दी</option></select></div></header>
+<nav role="tablist" id="tabs">
+<button role="tab" data-tab="chat" aria-selected="true">Chat</button>
+<button role="tab" data-tab="today" aria-selected="false">Today</button>
+<button role="tab" data-tab="meds" aria-selected="false">Medicines</button>
+<button role="tab" data-tab="diet" aria-selected="false">Diet</button><button role="tab" data-tab="week" aria-selected="false">Weekly</button><button role="tab" data-tab="mind" aria-selected="false">Mind</button>
+<button role="tab" data-tab="me" aria-selected="false">Profile and privacy</button>
+</nav>
+
+<section id="chat">
+<div id="msgs" aria-live="polite"></div>
+<div class="chips" id="quick"></div>
+<div class="send"><input id="inp" placeholder="Try: drank 2 glasses of water" aria-label="Message"><button class="btn alt" id="mic" title="Speak" aria-label="Speak">Mic</button><button class="btn" id="go">Send</button></div>
+<label class="chk"><input type="checkbox" id="pv"> Read replies aloud</label>
+</section>
+
+<section id="today" hidden></section>
+
+<section id="meds" hidden>
+<h2>Add a medicine reminder</h2>
+<form class="add" id="mf"><input id="mn" placeholder="Medicine name" required aria-label="Medicine name"><input id="mt" type="time" value="09:00" required aria-label="Time"><button class="btn">Add</button></form>
+<div id="mlist"></div>
+<div class="chips"><button id="perm">Allow phone notifications</button><button id="test">Send test reminder</button></div>
+<p class="note">Reminders fire while this page is open. If you haven’t confirmed a dose 15 minutes later, Nalam follows up.</p>
+</section>
+
+<section id="diet" hidden>
+<h2>What should I eat?</h2>
+<div class="chips" id="mealchips"></div>
+<div id="dlist"></div>
+<button class="btn alt" id="more">Show other ideas</button>
+</section>
+
+<section id="week" hidden></section>
+<section id="mind" hidden>
+<h2>How are you feeling?</h2>
+<div class="chips" id="moods"></div>
+<p class="note" id="moodnote"></p>
+<h2>Guided breathing</h2>
+<div class="orb" id="orb">Ready</div>
+<div class="chips"><button id="bstart">Start 1-minute breathing</button></div>
+<p class="note">Breathe in for 4 seconds and out for 6. Slow breathing can help you feel calmer.</p>
+<h2>More therapies</h2>
+<div id="thx"></div>
+<p class="note">These are self-help relaxation techniques, not a replacement for professional care. If you feel hopeless or unsafe, please reach out right now: <a href="tel:14416">Tele-MANAS 14416</a> (free, 24x7 mental health helpline in India) or <a href="tel:108">108</a> in an emergency. You don’t have to handle this alone.</p>
+</section>
+<section id="me" hidden>
+<h2>Your profile</h2>
+<p class="note">Used to personalize your water goal, tips, and meals.</p>
+<label for="pn">Name</label><input class="fld" id="pn">
+<label for="pa">Age</label><input class="fld" id="pa" type="number" min="5" max="100">
+<label for="pw">Weight (kg)</label><input class="fld" id="pw" type="number" min="15" max="250"><label for="ph">Height (cm)</label><input class="fld" id="ph" type="number" min="90" max="230"><p class="note" id="bmi"></p>
+<label for="pg">Goal</label><select id="pg"><option value="maintain">Stay healthy</option><option value="lose">Lose weight</option><option value="gain">Gain weight</option><option value="sugar">Control sugar</option></select>
+<label for="pd">Food preference</label><select id="pd"><option value="veg">Vegetarian</option><option value="non">Non-vegetarian</option></select>
+<label for="pl">Voice language</label><select id="pl"><option value="en-IN">English</option><option value="ta-IN">Tamil (தமிழ்)</option><option value="hi-IN">Hindi (हिन्दी)</option></select>
+<label for="pc">Emergency contact number</label><input class="fld" id="pc" type="tel" placeholder="e.g. 98400 12345">
+<label class="chk"><input type="checkbox" id="pn2"> Water nudges every 2 hours (8 AM to 8 PM)</label>
+<h2>Appearance</h2>
+<label for="pm">Mode</label><select id="pm"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select>
+<p class="note">The app colour follows your mood. Update your mood in the Mind tab or when you open the app.</p>
+<h2>Privacy</h2>
+<p class="note">Your health data stays in this browser on your device. Nothing is sent to a server. Turn off saving to keep data only until you close the page.</p>
+<label class="chk"><input type="checkbox" id="ps"> Save my data on this device</label>
+<button class="btn bad" id="wipe">Delete all my data</button>
+</section>
+<footer>Nalam gives general wellness guidance only. It is not a doctor and cannot diagnose. In an emergency, call 108 or your local emergency number.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),KEY="nalam-v1";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const def=()=>({p:{name:"",age:25,weight:65,goal:"maintain",diet:"veg",lang:"en-IN",save:true,speak:false,height:165,contact:"",nudge:false,theme:'forest',mode:'auto',ui:'en'},log:{},meds:[],chat:[],pend:null,bed:0});
+let S=def();
+try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);S=Object.assign(def(),o);S.p=Object.assign(def().p,o.p)}}catch(e){}
+const save=()=>{if(!S.p.save)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const L=()=>S.log[today()]||(S.log[today()]={water:0,sleep:0,move:0,meals:0,mood:''});
+const hm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const disp=s=>{const[h,m]=s.split(":").map(Number);return(h%12||12)+":"+String(m).padStart(2,"0")+" "+(h<12?"AM":"PM")};
+function times(t){const o=[],re=/(\d{1,2})(?::(\d{2}))?\s*(am|pm)|\b(\d{1,2}):(\d{2})\b/g;let m;
+while((m=re.exec(t))){let h,mi;if(m[3]){h=+m[1]%12;if(m[3]=="pm")h+=12;mi=+(m[2]||0)}else{h=+m[4];mi=+m[5]}o.push(h*60+mi)}return o}
+const goals=()=>({w:Math.max(1500,Math.round(S.p.weight*35/100)*100),s:S.p.age<18?8.5:7.5,m:30});
+const MOODS={great:['😄','Great'],good:['🙂','Good'],okay:['😐','Okay'],low:['😟','Low'],sad:['😢','Sad']};
+const dk=o=>{const d=new Date();d.setDate(d.getDate()-o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function bmi(){const h=S.p.height/100,v=S.p.weight/(h*h);return{v:v.toFixed(1),c:v<18.5?'underweight':v<25?'in the healthy range':v<30?'overweight':'in the obesity range'}}
+const good=l=>l&&((l.water/goals().w>=.7)+(l.sleep>=6)+(l.move>=20))>=2;
+function streak(){let s=0,o=good(S.log[dk(0)])?0:1;while(good(S.log[dk(o)])){s++;o++}return s}
+function dayCount(f){let c=0;for(let i=0;i<30;i++){const l=S.log[dk(i)];if(l&&f(l))c++}return c}
+function stats(){const l=L(),g=goals(),tk=S.meds.filter(m=>m.taken[today()]).length;
+const wp=l.water/g.w,sp=l.sleep/g.s,mp=l.move/g.m,ap=S.meds.length?tk/S.meds.length:1;
+return{l,g,tk,wp,sp,mp,ap,score:Math.round((Math.min(wp,1)*.3+Math.min(sp,1)*.3+Math.min(mp,1)*.25+ap*.15)*100)}}
+function summary(){const x=stats(),{l,g}=x,n=S.p.name?S.p.name+", ":"";
+let s=`${n}your wellness score today is ${x.score} out of 100. Water: ${l.water} of ${g.w} ml. Sleep: ${l.sleep?l.sleep.toFixed(1)+" hours":"not logged"}. Movement: ${l.move} minutes. `;
+s+=S.meds.length?`Medicines: ${x.tk} of ${S.meds.length} taken. `:"No medicine reminders set. ";
+s+=`Meals logged: ${l.meals}.`;return s}
+function tips(){const x=stats(),h=new Date().getHours(),p=S.p,o=[];
+if(x.wp<.5&&h>=14)o.push("You’re behind on water. Have a glass now and keep a bottle within reach.");else if(x.wp<1)o.push("Sip water every hour. Small, regular amounts work better than gulping.");
+if(x.l.sleep&&x.l.sleep<6)o.push("You slept less than 6 hours. Try going to bed 30 minutes earlier and keep screens away before sleep.");
+if(x.l.move<20)o.push("A 15-minute walk after a meal helps digestion and energy.");
+if(S.meds.length&&x.ap<1)o.push("Some medicines are still pending today. Tell me “took [name]” once you’ve had them.");
+if(p.goal=="lose")o.push("For weight loss, fill half your plate with vegetables and skip sugary drinks.");
+if(p.goal=="gain")o.push("For healthy weight gain, add nuts, milk, or eggs and eat every 3 to 4 hours.");
+if(p.goal=="sugar")o.push("For sugar control, choose millets and dal, and walk 10 minutes after meals.");
+if(p.age>=45)o.push("A yearly check of blood pressure, sugar, and cholesterol is a good habit at your age.");
+if(['low','sad'].includes(x.l.mood))o.unshift('You noted a low mood today. Try the breathing exercise in the Mind tab, get some sunlight, and talk to someone you trust.');if(!o.length)o.push('You’re on track today. Keep it up.');return o.slice(0,4)}
+const MEALS={breakfast:[["Idli (3) with sambar and chutney",1],["Ragi dosa with mint chutney",1],["Vegetable upma with a boiled egg",0],["Pesarattu with ginger chutney",1],["Oats with banana and nuts",1]],
+lunch:[["Small portion rice with sambar, keerai poriyal, and curd",1],["Millet curd rice with vegetables",1],["Chapati with dal and cucumber salad",1],["Fish curry with a small cup of rice and greens",0],["Chicken curry (low oil) with vegetables and 1 cup rice",0]],
+dinner:[["2 chapati with vegetable kurma",1],["Vegetable soup with sprouts salad",1],["Egg bhurji with 1 chapati",0],["Idli with sambar",1],["Ragi porridge with a side of stir-fried beans",1]],
+snack:[["Sundal (boiled chickpeas)",1],["Fruit bowl",1],["A handful of roasted peanuts or nuts",1],["Buttermilk",1],["Boiled egg",0]]};
+const GN={maintain:"Balanced plate: half vegetables, a quarter protein, a quarter grains.",lose:"For weight loss: keep portions moderate, avoid fried sides, add vegetables.",gain:"For weight gain: add a boiled egg, nuts, or a glass of milk.",sugar:"For sugar control: prefer millets and dal, avoid white rice and sweets."};
+const nowMeal=()=>{const h=new Date().getHours();return h<11?"breakfast":h<16?"lunch":h<19?"snack":"dinner"};
+let dm=nowMeal(),dOff=0;
+function ideas(m){const a=MEALS[m].filter(x=>S.p.diet=="non"||x[1]),s=(new Date().getDate()+dOff)%a.length;return[0,1,2].map(i=>a[(s+i)%a.length][0])}
+const SYM=[["headache|head ache|தலைவலி","Headache","Drink a glass of water, rest in a quiet dim room, and cut screen time. Gentle neck stretches can help.","the headache is sudden and severe, or comes with vomiting, vision changes, stiff neck, or follows a head injury","w"],
+["fever|காய்ச்சல்|temperature","Fever","Rest, drink plenty of fluids, and wear light clothing. Light meals like rice porridge are easier to digest.","fever lasts more than 3 days, is above 103°F, or comes with rash, breathing trouble, or confusion"],
+["cold|cough|sore throat|throat|சளி|இருமல்","Cold or cough","Sip warm water, try steam inhalation, and rest. Warm water with turmeric and pepper is a common home comfort.","symptoms last more than a week, or you have wheezing, high fever, or blood in phlegm"],
+["stomach|loose motion|vomit|diarrh|acidity|வயிற்று|வயிறு","Stomach upset","Sip ORS or water with a pinch of salt and sugar, eat light food like curd rice, and avoid oily or spicy food.","there is blood, severe pain, signs of dehydration, or it lasts more than 2 days"],
+["tired|fatigue|weak|low energy|சோர்வு|களைப்பு","Tiredness","Check your sleep, water, and meals first. A short walk and a protein-rich snack often help.","tiredness lasts for weeks, or comes with weight loss, dizziness, or breathlessness","s"],
+["stress|anxious|anxiety|worried|overthink|மன அழுத்தம்","Stress","Try 5 minutes of slow breathing (inhale 4 seconds, exhale 6), a short walk, and talking to someone you trust.","you feel hopeless, can’t cope for days, or have thoughts of harming yourself. Please reach out to a doctor or a helpline right away"],
+["body pain|back pain|joint|muscle|உடல் வலி|முதுகு","Body or back pain","Gentle stretching, a warm compress, and good posture can help. Avoid heavy lifting for now.","pain is severe, follows an injury, or comes with numbness or weakness"]];
+function respond(raw){const t=raw.toLowerCase().trim(),t2=t.replace(/\d{1,2}(:\d{2})?\s*(am|pm)/g,""),l=L(),q=/\?|^(how|what|should|why|can|is|do)\b/.test(t),nm=(t2.match(/(\d+(?:\.\d+)?)/)||[])[1],n=nm?+nm:0;
+if(/chest pain|can.?t breathe|cannot breathe|breathless|unconscious|stroke|நெஞ்சு வலி|மூச்சு/.test(t))return"This may be an emergency. Please call 108 (or your local emergency number) or go to the nearest hospital now. Don’t wait for a reply from me.";
+if(S.pend=="sleep"&&times(t).length){const d=((times(t)[0]-S.bed+1440)%1440)/60;S.pend=null;return sleepLog(d)}
+if(/took|taken|had|ate|finished|saapten|சாப்பிட்டேன்/.test(t)&&(/med|tablet|pill|dose|vitamin|மாத்திரை/.test(t)||S.meds.some(m=>t.includes(m.name.toLowerCase())))&&!q){
+let hit=S.meds.filter(m=>t.includes(m.name.toLowerCase()));if(!hit.length){const now=new Date().getHours()*60+new Date().getMinutes();hit=S.meds.filter(m=>!m.taken[today()]&&(+m.time.slice(0,2)*60+ +m.time.slice(3))<=now+30)}
+if(!hit.length)return"I couldn’t match a pending medicine. Add one with “remind me to take metformin at 9 pm”.";
+hit.forEach(m=>m.taken[today()]=1);return"Marked as taken: "+hit.map(m=>m.name).join(", ")+". Well done."}
+if(/remind/.test(t)&&/take|tablet|pill|medicine|மாத்திரை/.test(t)){const tm=times(t);if(!tm.length)return"What time? Try “remind me to take metformin at 9 pm”.";
+let name=((t.match(/(?:take|taking|about)\s+(?:my\s+)?(.+?)\s+(?:tablet|pill|medicine)?\s*(?:at|@|every|daily)\b/)||[])[1]||"Medicine").replace(/\b(tablets?|pills?|medicines?)\b/g,"").trim()||"Medicine";
+name=name[0].toUpperCase()+name.slice(1);S.meds.push({id:Date.now(),name,time:hm(tm[0]),taken:{},alerted:{},followed:{}});return`Done. I’ll remind you to take ${name} every day at ${disp(hm(tm[0]))}.`}
+if(/my (medicines|meds|tablets)|medicine list/.test(t))return S.meds.length?"Your medicines:\n"+S.meds.map(m=>`• ${m.name} at ${disp(m.time)} ${m.taken[today()]?"(taken)":"(pending)"}`).join("\n"):"No reminders yet. Say “remind me to take vitamin D at 8 am”.";
+if(/water|thanni|thanneer|glass|bottle|தண்ணீர்|தண்ணி/.test(t)&&!q){let ml=250;if(/\bl\b|litre|liter/.test(t))ml=(n||1)*1000;else if(/ml/.test(t))ml=n||250;else if(/bottle/.test(t))ml=(n||1)*500;else ml=(n||1)*250;
+l.water+=ml;const g=goals().w;return`Logged ${ml} ml. You’re at ${l.water} of ${g} ml today (${Math.round(l.water/g*100)}%).`+(l.water>=g?" Goal reached!":"")}
+if(/slept|sleep|thoongi|தூங்க|தூக்க/.test(t)&&!q){const h=t2.match(/(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h\b|மணி)/);if(h)return sleepLog(+h[1]);const tm=times(t);
+if(tm.length>=2)return sleepLog(((tm[1]-tm[0]+1440)%1440)/60);if(tm.length==1){S.pend="sleep";S.bed=tm[0];return"Got your bedtime. What time did you wake up?"}return"How long did you sleep? Try “slept 7 hours” or “slept at 11 pm, woke at 6 am”."}
+if(/walk|run|jog|gym|yoga|exercise|workout|cycl|swim|cardio|நடந்த|நடை|ஓடி|உடற்பயிற்சி/.test(t)&&!q){let mn=30;const h=t2.match(/(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h\b)/),m=t2.match(/(\d+)\s*(?:min|நிமிட)/),k=t2.match(/(\d+(?:\.\d+)?)\s*km/);
+if(h)mn=Math.round(+h[1]*60);else if(m)mn=+m[1];else if(k)mn=Math.round(+k[1]*12);l.move+=mn;return`Logged ${mn} minutes of activity. Total today: ${l.move} of ${goals().m} minutes.`+(l.move>=30?" Great, you’ve hit your daily target.":"")}
+if(/breath|meditat|calm down|relax|பதட்டம்/.test(t)){setTimeout(()=>{tab('mind');startBreath()},700);return'Let’s do a 1-minute breathing exercise. Opening it now. Breathe in as the circle grows and out as it shrinks.'}
+if(/panic|overwhelm|grounding/.test(t)){mt='ground';gi=0;setTimeout(()=>tab('mind'),700);return'That sounds hard. Let’s try the 5-4-3-2-1 grounding exercise. Opening it now. Go slowly, one step at a time.'}
+if(/flute|calming music|calm music|relaxing music/.test(t)){mt='snd';setTimeout(()=>tab('mind'),700);return'Opening calming sounds and music. Try the bamboo flute with soft rain underneath.'}
+if(/gratitude|grateful|thankful/.test(t)){mt='grat';setTimeout(()=>tab('mind'),700);return'Lovely idea. Opening your gratitude journal.'}
+if(/bmi/.test(t)){const b=bmi();return`Your BMI is ${b.v}, which is ${b.c}. BMI is only a rough guide, not a diagnosis. Update your height and weight in Profile for a better result.`}
+const mk=/feel(ing)? (very )?(great|good|happy|fine|okay|sad|low|down|depressed|bad)/.exec(t);
+if(mk&&!q){const w=mk[3],k=/great|happy/.test(w)?'great':/good|fine/.test(w)?'good':/okay/.test(w)?'okay':/sad|depressed/.test(w)?'sad':'low';setMood(k);return`Noted your mood as ${MOODS[k][1].toLowerCase()} ${MOODS[k][0]}.`+(k=='low'||k=='sad'?' I’m sorry you’re feeling this way. A short walk, some sunlight, or talking to someone you trust can help. Say “breathing” for a calming exercise. If this feeling lasts for weeks, please talk to a doctor or counsellor.':' Glad to hear it. Keep up the good habits.')}
+for(const s of SYM)if(new RegExp(s[0]).test(t)){let x=`About ${s[1].toLowerCase()}: ${s[2]}\n\nSee a doctor if ${s[3]}.`;
+if(s[4]=="w"&&l.water<goals().w*.5)x+=`\n\nNote: you’ve logged only ${l.water} ml of water today, and dehydration is a common cause of headaches.`;
+if(s[4]=="s"&&l.sleep&&l.sleep<6)x+=`\n\nNote: you slept only ${l.sleep.toFixed(1)} hours, which can explain low energy.`;
+return x+"\n\nThis is general wellness information, not a diagnosis."}
+if((/ate|had|saapten|சாப்பிட்டேன்/.test(t))&&!q){l.meals++;return`Meal logged (${l.meals} today). Want an idea for your next meal? Just ask “what should I eat?”.`}
+if(/diet|food|eat|meal|breakfast|lunch|dinner|snack|hungry|saapad|சாப்பாடு|உணவு/.test(t)){const m=(t.match(/breakfast|lunch|dinner|snack/)||[nowMeal()])[0];dm=m;return`Ideas for ${m}:\n`+ideas(m).map(x=>"• "+x).join("\n")+"\n\n"+GN[S.p.goal]}
+if(/summary|report|progress|status|how am i|today/.test(t))return summary();
+if(/tip|advice|suggest|healthy|improve/.test(t))return"Personalized tips:\n"+tips().map(x=>"• "+x).join("\n");
+if(/^(hi|hello|hey|vanakkam|வணக்கம்)/.test(t))return`Vanakkam${S.p.name?" "+S.p.name:""}! How are you feeling today? You can log water, sleep, or exercise, ask for meal ideas, or tell me a symptom.`;
+return"I can help with:\n• Logging: “drank 2 glasses of water”, “slept 7 hours”, “walked 30 min”\n• Medicines: “remind me to take metformin at 9 pm”, “took metformin”\n• Food: “what should I eat for lunch?”\n• Symptoms: “I have a headache”\n• “Today’s summary” or “give me tips”\n• Mood and calm: “I feel low”, “I need to relax”, “check my BMI”\nTamil words like தண்ணீர், தலைவலி, and சாப்பாடு also work."}
+function sleepLog(h){L().sleep=h;return`Logged ${h.toFixed(1)} hours of sleep. `+(h<6?"That’s on the short side. Try an earlier bedtime tonight.":h<=9?"That’s a healthy amount.":"That’s quite long. Consistent timing matters more than extra hours.")}
+function push(r,t){S.chat.push({r,t});S.chat=S.chat.slice(-60);renderChat();save()}
+function send(v){v=(v||$("#inp").value).trim();if(!v)return;$("#inp").value="";push("me",v);setTimeout(()=>{const r=respond(v);push("bot",r);renderAll();speak(r)},300)}
+function speak(t){if(!S.p.speak||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(t);u.lang=S.p.lang;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+let tt;function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,7000)}
+function alertUser(t){push("bot",t);toast(t);try{if(window.Notification&&Notification.permission=="granted")new Notification("Nalam",{body:t})}catch(e){}}
+function tick(){const n=new Date(),now=n.getHours()*60+n.getMinutes(),d=today();let ch=false;
+S.meds.forEach(m=>{const at=+m.time.slice(0,2)*60+ +m.time.slice(3);if(m.taken[d])return;
+if(now>=at&&now<at+15&&!m.alerted[d]){m.alerted[d]=Date.now();alertUser(`Time for ${m.name} (${disp(m.time)}). Tell me “took ${m.name}” once you’ve had it.`);ch=true}
+else if(now>=at+15&&!m.alerted[d]){m.alerted[d]=m.followed[d]=1;alertUser(`${m.name} was due at ${disp(m.time)} and isn’t marked as taken. If you missed it, check the label or ask your doctor or pharmacist before taking it late.`);ch=true}
+else if(now>=at+15&&m.alerted[d]&&!m.followed[d]){m.followed[d]=1;alertUser(`You haven’t confirmed ${m.name} yet. Did you miss it? Check the label or ask your pharmacist if unsure.`);ch=true}});
+if(S.p.nudge){const h=n.getHours();if(h>=8&&h<=20&&h%2==0&&n.getMinutes()<1&&S.lastNudge!=d+h){S.lastNudge=d+h;alertUser('Water break! Have a glass of water now.');ch=true}}
+if(ch){save();renderAll()}}
+const arc=(r,p,c)=>{const C=2*Math.PI*r;return`<circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--line)" stroke-width="12"/>`+(p>0?`<circle cx="90" cy="90" r="${r}" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${Math.min(p,1)*C} ${C}" transform="rotate(-90 90 90)"/>`:"")};
+function renderChat(){const m=$("#msgs");m.innerHTML=S.chat.map(x=>`<div class="b ${x.r}">${esc(x.t)}</div>`).join("");m.scrollTop=m.scrollHeight}
+function renderToday(){const x=stats(),{l,g}=x;
+$("#today").innerHTML=`<div class="top"><svg viewBox="0 0 180 180" class="ring" role="img" aria-label="Wellness score ${x.score} out of 100. Outer ring water, middle sleep, inner movement.">${arc(78,x.wp,"var(--w)")}${arc(60,x.sp,"var(--s)")}${arc(42,x.mp,"var(--g)")}<text x="90" y="90" text-anchor="middle" class="sc">${x.score}</text><text x="90" y="110" text-anchor="middle" class="sl">wellness</text></svg>
+<div class="rows"><div class="row"><i style="background:var(--w)"></i><div><b>Water</b><span>${l.water} of ${g.w} ml</span></div><button data-act="water">+ Glass</button></div>
+<div class="row"><i style="background:var(--s)"></i><div><b>Sleep</b><span>${l.sleep?l.sleep.toFixed(1):0} of ${g.s} h</span></div><span class="inl"><input id="sl" type="number" min="0" max="14" step="0.5" placeholder="hrs" aria-label="Hours slept"><button data-act="sleep">Log</button></span></div>
+<div class="row"><i style="background:var(--g)"></i><div><b>Movement</b><span>${l.move} of ${g.m} min</span></div><button data-act="move">+ 15 min</button></div>
+<div class="row"><i style="background:var(--m)"></i><div><b>Medicines</b><span>${x.tk} of ${S.meds.length} taken</span></div><button data-tab="meds">Manage</button></div></div></div>
+<h2>Today’s summary</h2><p class="sum">${esc(summary())}</p><h2>Tips for you</h2><ul>${tips().map(t=>"<li>"+esc(t)+"</li>").join("")}</ul><h2>Emergency</h2><div class='chips'><a class='sos' href='tel:108'>Call 108 (ambulance)</a>${S.p.contact?`<a class='sos' href='tel:${esc(S.p.contact)}'>Call my contact</a>`:''}</div><p class='note'>Add a family contact number in Profile.</p>`}
+function renderMeds(){$("#mlist").innerHTML=S.meds.length?S.meds.slice().sort((a,b)=>a.time<b.time?-1:1).map(m=>{const d=m.taken[today()];return`<div class="item ${d?"done":""}"><div><b>${esc(m.name)}</b><small>Daily at ${disp(m.time)}</small></div><button class="${d?"alt":""}" data-act="take" data-id="${m.id}">${d?"Taken":"Mark taken"}</button><button class="alt" data-act="del" data-id="${m.id}" aria-label="Delete ${esc(m.name)}">Delete</button></div>`}).join(""):'<p class="note">No reminders yet. Add one above, or say “remind me to take vitamin D at 8 am” in chat.</p>'}
+function renderDiet(){$("#mealchips").innerHTML=Object.keys(MEALS).map(m=>`<button data-act="meal" data-m="${m}" aria-pressed="${m==dm}">${m[0].toUpperCase()+m.slice(1)}</button>`).join("");
+$("#dlist").innerHTML=ideas(dm).map(x=>`<div class="item"><div><b>${esc(x)}</b></div><button class="alt" data-act="logmeal">Log this meal</button></div>`).join("")+`<p class="note">${GN[S.p.goal]}</p>`}
+function renderMe(){const p=S.p;$("#pn").value=p.name;$("#pa").value=p.age;$("#pw").value=p.weight;$("#pg").value=p.goal;$("#pd").value=p.diet;$("#pl").value=p.lang;$("#ps").checked=p.save;$("#pv").checked=p.speak;$("#ph").value=p.height;$("#pc").value=p.contact;$("#pn2").checked=p.nudge;const b=bmi();$("#bmi").textContent=`BMI ${b.v}: ${b.c}. This is a rough guide, not a diagnosis.`;$("#pm").value=p.mode||'auto'}
+function renderMind(){const m=L().mood;$('#moods').innerHTML=Object.entries(MOODS).map(([k,v])=>`<button data-act='mood' data-v='${k}' aria-pressed='${m==k}'><span class='em'>${v[0]}</span> ${v[1]}</button>`).join('');$('#moodnote').textContent=(L().calm?'Calming sessions today: '+L().calm+'. ':'')+(m?'Today’s mood: '+MOODS[m][1]+'. '+(m=='low'||m=='sad'?'Try the breathing exercise below, or talk to someone you trust. If low mood lasts for weeks, please see a doctor or counsellor.':'Nice. Keep your routines going.'):'Tap how you feel to log it.')}
+function renderWeek(){const g=goals(),days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push({l:S.log[dk(i)]||{water:0,sleep:0,move:0,mood:''},n:'SMTWTFS'[d.getDay()]})}
+const bar=(x,p,c)=>{const h=Math.min(p,1)*90;return`<rect x='${x}' y='${100-h}' width='12' height='${h}' rx='3' fill='${c}'/>`};
+const svg=days.map((d,i)=>{const x=i*50+6;return bar(x,d.l.water/g.w,'var(--w)')+bar(x+14,d.l.sleep/g.s,'var(--s)')+bar(x+28,d.l.move/g.m,'var(--g)')+`<text x='${x+20}' y='118' text-anchor='middle' font-size='12' fill='var(--mut)'>${d.n}</text>`}).join('');
+const avg=k=>days.reduce((a,d)=>a+(d.l[k]||0),0)/7,st=streak();
+const bd=[['3-day streak',st>=3],['7-day streak',st>=7],['Hydration hero: water goal on 3 days',dayCount(l=>l.water>=g.w)>=3],['Move master: 30+ minutes on 3 days',dayCount(l=>l.move>=30)>=3]];
+$('#week').innerHTML=`<h2>Last 7 days</h2><svg viewBox='0 0 350 125' style='width:100%;max-width:520px' role='img' aria-label='Weekly bars for water, sleep and movement as a share of daily goals'>${svg}</svg><div class='moodrow'>${days.map(d=>`<span>${d.l.mood?MOODS[d.l.mood][0]:'·'}</span>`).join('')}</div><div class='chips'><span style='color:var(--w)'>Water</span><span style='color:var(--s)'>Sleep</span><span style='color:var(--g)'>Movement</span><span class='note'>Bars show % of daily goal. Faces show your mood.</span></div><p>Average per day: ${Math.round(avg('water'))} ml water, ${avg('sleep').toFixed(1)} h sleep, ${Math.round(avg('move'))} min movement.</p><h2>Streak: ${st} day${st==1?'':'s'}</h2><p class='note'>A good day means at least two of: 70% of your water goal, 6+ hours of sleep, 20+ minutes of movement.</p><div class='badges'>${bd.map(b=>`<span class='bdg ${b[1]?'on':''}'>${b[1]?'Earned: ':'Locked: '}${b[0]}</span>`).join('')}</div><div class='chips'><button data-act='sample'>Fill with a sample week (demo)</button></div>`}
+function renderAll(){renderToday();renderMeds();renderDiet();renderMind();renderWeek()}
+function tab(n){document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab==n));["chat","today","meds","diet","week","mind","me"].forEach(k=>$("#"+k).hidden=k!=n);if(n=="chat")renderChat();if(n=="today")renderToday();if(n=="week")renderWeek();if(n=="mind")renderThx();window.scrollTo(0,0)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tab],[data-act],[data-q]");if(!b)return;
+if(b.dataset.tab)return tab(b.dataset.tab);if(b.dataset.q)return send(b.dataset.q);
+const a=b.dataset.act,l=L(),id=+b.dataset.id;
+if(a=="water")l.water+=250;
+if(a=="move")l.move+=15;
+if(a=="sleep"){const v=parseFloat($("#sl").value);if(!(v>=0&&v<=14))return toast("Enter hours between 0 and 14.");l.sleep=v}
+if(a=="take"){const m=S.meds.find(x=>x.id==id);m.taken[today()]=!m.taken[today()]}
+if(a=="del")S.meds=S.meds.filter(x=>x.id!=id);
+if(a=="meal"){dm=b.dataset.m;dOff=0}
+if(a=="logmeal"){l.meals++;toast("Meal logged.")}
+if(a=="mood")setMood(b.dataset.v);
+if(a=='pop'){setMood(b.dataset.v);$('#moodpop').hidden=true;toast('Mood saved. The app colours now match how you feel.')}
+if(a=="sample"){const gw=goals().w;for(let i=1;i<=6;i++)S.log[dk(i)]={water:Math.round(gw*(.5+Math.random()*.6)),sleep:+(5+Math.random()*3.5).toFixed(1),move:Math.round(10+Math.random()*40),meals:3,mood:['great','good','good','okay','low'][Math.floor(Math.random()*5)]};toast('Sample week added.')}
+if(a=='thx'){mt=b.dataset.v;gi=0;renderThx()}
+if(a=='gnext'){gi++;if(gi>=GR.length){gi=0;l.calm=(l.calm||0)+1;toast('Well done. Take a moment to notice how you feel.')}renderThx()}
+if(a=='pmr'){const st=[];PMR.forEach(x=>{st.push({t:x[0]+': '+x[1]+' for 5 seconds.',s:5});st.push({t:'Release and let your '+x[0].toLowerCase()+' go soft.',s:10})});runSteps(st)}
+if(a=='stoprun'){stopRun();$('#runout').textContent='Stopped. Start again whenever you like.'}
+if(a=='gsave'){const v=['g1','g2','g3'].map(i=>$('#'+i).value.trim()).filter(Boolean);if(!v.length)return toast('Write at least one thing first.');l.grat=(l.grat||[]).concat(v);l.calm=(l.calm||0)+1;toast('Saved. Notice how that feels.');renderThx()}
+if(a=='rf'){const w=$('#wr').value.trim();if(!w)return toast('Type your worry first.');l.calm=(l.calm||0)+1;$('#rfout').innerHTML=`<p>Your worry: <i>“${esc(w)}”</i></p><p>Ask yourself:</p><ul><li>Is this a fact, or a fear about what might happen?</li><li>What would I tell a friend who felt this way?</li><li>What is the evidence for it, and what is the evidence against it?</li><li>Will this matter in a week? In a year?</li><li>What is one small thing I can do about it today?</li></ul><p>Now write one kinder, more balanced thought for yourself.</p>`}
+if(a=='snd')sound(b.dataset.v);
+if(a=='sndstop')stopSnd();
+if(a=='aff'){affi=(affi+1)%AFF.length;renderThx()}
+if(a=='theme'){S.p.theme=b.dataset.v;applyTheme()}
+save();renderAll()});
+$("#quick").innerHTML=["Drank a glass of water","Slept 7 hours","Walked 30 min","What should I eat?","I have a headache","Today’s summary","Give me tips","I feel low","I need to relax","Check my BMI"].map(x=>`<button data-q="${x}">${x}</button>`).join("");
+$("#go").onclick=()=>send();$("#inp").onkeydown=e=>{if(e.key=="Enter")send()};
+$("#mf").onsubmit=e=>{e.preventDefault();S.meds.push({id:Date.now(),name:$("#mn").value.trim(),time:$("#mt").value,taken:{},alerted:{},followed:{}});$("#mn").value="";save();renderAll()};
+$("#perm").onclick=()=>{try{Notification.requestPermission().then(r=>toast(r=="granted"?"Notifications allowed.":"Notifications not allowed. You’ll still see in-app reminders."))}catch(e){toast("This browser doesn’t support notifications.")}};
+$("#test").onclick=()=>alertUser("Test reminder: time for your medicine. Tell me “took it” after you’ve had it.");
+$("#more").onclick=()=>{dOff++;renderDiet()};
+let bt=[];
+let mt='ground',gi=0,rt=[],au=null,affi=Math.floor(Math.random()*8);
+const AFF=['I can take this one step at a time.','My feelings are valid, and they will pass.','I am doing the best I can today.','I don’t have to solve everything right now.','I am allowed to rest.','Small steps still count.','I have handled hard days before, and I can handle this one.','I choose to be kind to myself today.'];
+const GR=['Name 5 things you can see around you.','Name 4 things you can touch, and feel them.','Name 3 things you can hear right now.','Name 2 things you can smell, or like to smell.','Name 1 thing you can taste.','Take one slow breath in and out. You are here, and you are safe.'];
+const PMR=[['Hands','Make tight fists'],['Arms','Bend your elbows and tighten your arms'],['Shoulders','Lift your shoulders up to your ears'],['Face','Scrunch your face tightly'],['Stomach','Tighten your stomach muscles'],['Legs','Press your legs and thighs tight'],['Feet','Curl your toes tight']];
+const YG=[['Neck rolls','Roll your head slowly, 5 times each way.'],['Shoulder shrugs','Lift your shoulders up, hold 2 seconds, then drop. Repeat 10 times.'],['Seated cat-cow','Hands on knees, arch and round your back with your breath for 1 minute.'],['Seated forward fold','Fold forward from the hips, let your arms hang, and hold for 30 seconds.'],['Child’s pose (Balasana)','Kneel, sit back, and rest your forehead down. Hold for 1 minute.'],['Legs up the wall (Viparita Karani)','Lie on your back with your legs resting up a wall for 2 to 5 minutes.']];
+const TH=[['ground','Grounding 5-4-3-2-1'],['pmr','Muscle relaxation'],['grat','Gratitude journal'],['reframe','Reframe a worry'],['snd','Calming sounds'],['yoga','Mini yoga'],['aff','Affirmations']];
+function stopRun(){rt.forEach(clearTimeout);rt=[]}
+function runSteps(steps){stopRun();const o=$('#runout');let i=0;const nx=()=>{if(i>=steps.length){o.textContent='Complete. Notice how your body feels now.';const l=L();l.calm=(l.calm||0)+1;save();renderMind();return}const s=steps[i++];let c=s.s;const tk=()=>{o.textContent=s.t+' ('+c+')';if(c--<=0)nx();else rt.push(setTimeout(tk,1000))};tk()};nx()}
+function stopSnd(){clearInterval(mi);try{if(au)au.close()}catch(e){}au=null;const n=$('#sndnote');if(n)n.textContent=''}
+function sound(k){stopSnd();if(MUS.includes(k))return music(k);try{const A=window.AudioContext||window.webkitAudioContext,c=new A(),n=c.sampleRate*2,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);let last=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;if(k=='brown'){last=(last+.02*w)/1.02;d[i]=last*3.5}else d[i]=w}const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter(),g=c.createGain();g.gain.value=.25;if(k=='rain'){f.type='bandpass';f.frequency.value=3000;f.Q.value=.4}else if(k=='ocean'){f.type='lowpass';f.frequency.value=600;const o=c.createOscillator(),og=c.createGain();o.frequency.value=.1;og.gain.value=.15;o.connect(og);og.connect(g.gain);o.start()}else{f.type='lowpass';f.frequency.value=800}s.connect(f);f.connect(g);g.connect(c.destination);s.start();au=c;$('#sndnote').textContent='Playing '+k+' sound. Tap Stop when you’re done.'}catch(e){toast('Sound isn’t available in this browser.')}}
+let mi=0;
+const MUS=['flute','tanpura','bowl','chimes','birds','piano'];
+function music(k){try{const A=window.AudioContext||window.webkitAudioContext,c=new A();au=c;c.resume();
+const out=c.createGain();out.gain.value=.8;const dl=c.createDelay(1),fb=c.createGain(),lp=c.createBiquadFilter(),wet=c.createGain();dl.delayTime.value=.34;fb.gain.value=.5;lp.type='lowpass';lp.frequency.value=2200;wet.gain.value=.45;out.connect(c.destination);out.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(c.destination);
+const R=Math.random,pick=a=>a[Math.floor(R()*a.length)];
+const tone=(f,t,d,ty,v,vib)=>{const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=f;if(vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=5;lg.gain.value=f*.006;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+d+1)}g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.3,d/3));g.gain.setTargetAtTime(0,t+d*.7,d*.15);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+1)};
+const bell=(f,t,d,v,ty)=>{const o=c.createOscillator(),g=c.createGain();o.type=ty||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.setTargetAtTime(0,t+.02,d/4);o.connect(g);g.connect(out);o.start(t);o.stop(t+d*2)};
+const pluck=(f,t)=>{[1,2,3].forEach((h,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=f*h*(1+i*.0012);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12/(i+1),t+.02);g.gain.setTargetAtTime(0,t+.03,.9);o.connect(g);g.connect(out);o.start(t);o.stop(t+6)})};
+const chirp=t=>{const n=2+Math.floor(R()*3),b=2200+R()*1800;for(let i=0;i<n;i++){const s=t+i*.13,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(b,s);o.frequency.exponentialRampToValueAtTime(b*1.5,s+.07);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.05,s+.02);g.gain.linearRampToValueAtTime(0,s+.09);o.connect(g);g.connect(out);o.start(s);o.stop(s+.12)}};
+const drone=v=>{[65.41,130.81,196].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.value=v/(i+1);o.connect(g);g.connect(out);o.start()})};
+if($('#rainmix')&&$('#rainmix').checked){const n=c.sampleRate*2,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter(),g=c.createGain();f.type='bandpass';f.frequency.value=3000;f.Q.value=.4;g.gain.value=.07;s.connect(f);f.connect(g);g.connect(c.destination);s.start()}
+const sc=[261.63,293.66,329.63,392,440,523.25,587.33,659.25,784,880],hi=[1046.5,1174.7,1318.5,1568,1760];
+if(k=='flute')drone(.05);if(k=='tanpura')drone(.02);if(k=='bowl')drone(.015);
+let tm=c.currentTime+.3,ix=3,st=0;
+const step={flute:()=>{if(R()<.25){tm+=1.2;return}ix=Math.max(0,Math.min(9,ix+pick([-2,-1,-1,0,1,1,2])));const d=pick([1.6,2.2,3,3.6]);tone(sc[ix],tm,d,'sine',.16,1);tone(sc[ix]*2,tm,d,'sine',.025,1);tm+=d*.9},
+tanpura:()=>{pluck([196,261.63,261.63,130.81][st++%4],tm);tm+=1.6},
+bowl:()=>{const f=pick([196,220,261.63,293.66]);bell(f,tm,12,.12);bell(f*1.004,tm,12,.06);bell(f*2.76,tm,8,.05);bell(f*5.4,tm,5,.025);tm+=pick([9,11,13])},
+chimes:()=>{bell(pick(hi),tm,4,.07);tm+=pick([.7,1.2,2,3.2])},
+birds:()=>{chirp(tm);tm+=pick([.9,1.6,2.5,4])},
+piano:()=>{const f=pick(sc.slice(0,8));bell(f,tm,3.5,.1,'triangle');if(R()<.2)bell(f/2,tm,5,.08,'triangle');tm+=pick([1,1.4,2])}}[k];
+const sched=()=>{if(c.state=='closed')return;while(tm<c.currentTime+5)step()};sched();mi=setInterval(sched,1000);
+const NM={flute:'Bamboo flute',tanpura:'Tanpura drone',bowl:'Singing bowl',chimes:'Wind chimes',birds:'Bird song',piano:'Soft piano'};
+$('#sndnote').textContent='Playing: '+NM[k]+'. Tap Stop when you’re done.'}catch(e){toast('Sound isn’t available in this browser.')}}
+function renderThx(){stopRun();stopSnd();const c=$('#thx');if(!c)return;const chips=TH.map(x=>`<button data-act='thx' data-v='${x[0]}' aria-pressed='${mt==x[0]}'>${x[1]}</button>`).join('');let p='';
+if(mt=='ground')p=`<p>Helps when you feel panicky or overwhelmed. Take your time with each step.</p><p class='big'>${GR[gi]}</p><button class='btn' data-act='gnext'>${gi>=GR.length-1?'Finish':'Next step'}</button>`;
+if(mt=='pmr')p=`<p>Tense each muscle group for 5 seconds, then release. It takes about 3 minutes. Skip any area that is injured or painful.</p><p class='big' id='runout'>Ready when you are.</p><div class='chips'><button class='btn' data-act='pmr'>Start</button><button class='btn alt' data-act='stoprun'>Stop</button></div>`;
+if(mt=='grat'){const gl=[];for(let i=0;i<7;i++){const l=S.log[dk(i)];if(l&&l.grat)l.grat.forEach(x=>gl.push(x))}p=`<p>Write up to 3 things that went well today, however small.</p><input class='fld' id='g1' placeholder='First thing' aria-label='Gratitude 1'><input class='fld' id='g2' placeholder='Second thing' aria-label='Gratitude 2'><input class='fld' id='g3' placeholder='Third thing' aria-label='Gratitude 3'><button class='btn' data-act='gsave'>Save</button>${gl.length?'<h2>Your last 7 days</h2><ul>'+gl.slice(0,8).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}`}
+if(mt=='reframe')p=`<p>Type what is worrying you, then look at it from a few angles.</p><input class='fld' id='wr' placeholder='I am worried that...' aria-label='Your worry'><button class='btn' data-act='rf'>Look at it differently</button><div id='rfout'></div>`;
+if(mt=='snd')p=`<p>Soft background sounds for relaxing or winding down. They are generated on your device.</p><h2>Nature</h2><div class='chips'><button data-act='snd' data-v='rain'>Rain</button><button data-act='snd' data-v='ocean'>Ocean waves</button><button data-act='snd' data-v='birds'>Bird song</button><button data-act='snd' data-v='brown'>Deep calm</button></div><h2>Music</h2><div class='chips'><button data-act='snd' data-v='flute'>Bamboo flute</button><button data-act='snd' data-v='tanpura'>Tanpura drone</button><button data-act='snd' data-v='bowl'>Singing bowl</button><button data-act='snd' data-v='chimes'>Wind chimes</button><button data-act='snd' data-v='piano'>Soft piano</button></div><label class='chk'><input type='checkbox' id='rainmix'> Add soft rain underneath the music (tick before you start)</label><div class='chips'><button class='alt' data-act='sndstop'>Stop</button></div><p class='note' id='sndnote'></p>`;
+if(mt=='yoga')p=`<ul>${YG.map(x=>`<li><b>${x[0]}.</b> ${x[1]}</li>`).join('')}</ul><p class='note'>Move gently and stop if anything hurts. Check with your doctor first if you have a back, heart, or joint condition.</p>`;
+if(mt=='aff')p=`<p class='big'>${AFF[affi]}</p><button class='btn' data-act='aff'>Another one</button>`;
+c.innerHTML=`<div class='chips'>${chips}</div>${p}`}
+function startBreath(){bt.forEach(clearTimeout);bt=[];const o=$('#orb');let c=0;const cyc=()=>{if(c++>=6){o.style.transition='transform 1s';o.style.transform='scale(.7)';o.textContent='Done. Well done!';return}o.style.transition='transform 4s ease-in-out';o.style.transform='scale(1.2)';o.textContent='Breathe in';bt.push(setTimeout(()=>{o.style.transition='transform 6s ease-in-out';o.style.transform='scale(.7)';o.textContent='Breathe out';bt.push(setTimeout(cyc,6000))},4000))};cyc()}
+$('#bstart').onclick=startBreath;
+[["pn","name"],["pa","age"],["pw","weight"],["ph","height"],["pc","contact"],["pg","goal"],["pd","diet"],["pl","lang"]].forEach(([i,k])=>$("#"+i).onchange=e=>{const v=e.target.value;S.p[k]=(k=="age"||k=="weight"||k=="height")?(+v||S.p[k]):v;save();renderAll();renderMe()});
+$("#pn2").onchange=e=>{S.p.nudge=e.target.checked;save();if(e.target.checked)toast("Water nudges on. Keep this page open to receive them.")};
+$("#ps").onchange=e=>{S.p.save=e.target.checked;if(!S.p.save){try{localStorage.removeItem(KEY)}catch(x){}}else save()};
+$("#pv").onchange=e=>{S.p.speak=e.target.checked;save()};
+$("#wipe").onclick=()=>{if(!confirm("Delete all your health data from this device?"))return;try{localStorage.removeItem(KEY)}catch(e){}S=def();renderMe();renderAll();greet();tab("chat")};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR)$("#mic").hidden=true;else $("#mic").onclick=()=>{try{const r=new SR();r.lang=S.p.lang;r.onresult=e=>send(e.results[0][0].transcript);r.onerror=()=>toast("Couldn’t hear that. Check microphone permission.");r.start();toast("Listening…")}catch(e){toast("Voice input isn’t available here.")}};
+function greet(){if(!S.chat.length)push("bot","Vanakkam! I’m Nalam, your health and lifestyle assistant. Tell me what you drank, how you slept, or how you feel, and I’ll keep track. Tap a suggestion below to start.")}
+const PAL={forest:['Forest',['#F2F6F1','#FFFFFF','#15302A','#5D7A72','#D5E2DA','#1F7A5C','#2F7FC1','#7B5CC9','#C9741A','#FFFFFF'],['#0E1A17','#15262A','#E3F0EA','#93B0A6','#26403A','#4CC9A0','#6AB2EE','#A68BEA','#F0A85A','#07201A']],
+ocean:['Ocean',['#EEF5FA','#FFFFFF','#10283A','#567489','#D0E0EC','#1B6FA8','#1AA6B7','#7B5CC9','#D9822B','#FFFFFF'],['#0C1822','#132634','#E2EEF6','#8FB0C4','#234154','#5BB6F0','#4FD1C5','#A68BEA','#F0A85A','#06202F']],
+sunset:['Sunset',['#FBF3EC','#FFFFFF','#3A2218','#8A6A5A','#EBD9CB','#C94A1D','#2F7FC1','#8E5BC4','#B8860B','#FFFFFF'],['#1E130E','#2B1C15','#F5E6DC','#C4A594','#4A3328','#FF8A5C','#6AB2EE','#B997E8','#F0C060','#2A0F05']],
+lavender:['Lavender',['#F4F1FA','#FFFFFF','#251B3D','#6F6590','#DDD6EE','#6C4BC1','#2F7FC1','#C0498F','#D98A2B','#FFFFFF'],['#141026','#1F1936','#ECE7FA','#A99FCB','#382F5C','#A68BEA','#6AB2EE','#F08BC0','#F0A85A','#1A0F36']],
+rose:['Rose',['#FBF1F3','#FFFFFF','#3B1A22','#8A5F6A','#EFD6DB','#C2335A','#2F7FC1','#7B5CC9','#C9741A','#FFFFFF'],['#1F0F14','#2D1920','#F7E3E8','#C9A0AB','#4C2A34','#FF7A9C','#6AB2EE','#A68BEA','#F0A85A','#2B0A14']]};
+const PK=['bg','surf','ink','mut','line','g','w','s','m','on'];
+function applyTheme(){const p=PAL[S.p.theme]||PAL.forest,md=S.p.mode,dk=md=='dark'||(md!='light'&&matchMedia('(prefers-color-scheme: dark)').matches),v=dk?p[2]:p[1],r=document.documentElement;PK.forEach((k,i)=>r.style.setProperty('--'+k,v[i]));r.style.setProperty('--warn',dk?'#FF8A80':'#B3261E');r.style.colorScheme=dk?'dark':'light';0&&Object.entries(PAL).map(([k,x])=>`<button class='dot' data-act='theme' data-v='${k}' aria-pressed='${S.p.theme==k}' aria-label='${x[0]} colour theme' title='${x[0]}' style='background:${x[1][5]}'></button>`).join('')}
+const I18N={ta:{},hi:{}};
+[['Your health and lifestyle assistant','உங்கள் ஆரோக்கிய மற்றும் வாழ்க்கைமுறை உதவியாளர்','आपका स्वास्थ्य और जीवनशैली सहायक'],['Language','மொழி','भाषा'],['Chat','அரட்டை','चैट'],['Today','இன்று','आज'],['Medicines','மருந்துகள்','दवाइयाँ'],['Diet','உணவு','आहार'],['Weekly','வாரம்','साप्ताहिक'],['Mind','மனம்','मन'],['Profile and privacy','சுயவிவரம் & தனியுரிமை','प्रोफ़ाइल और गोपनीयता'],
+['Send','அனுப்பு','भेजें'],['Mic','குரல்','माइक'],['Speak','பேசுங்கள்','बोलें'],['Message','செய்தி','संदेश'],['Try: drank 2 glasses of water','முயற்சிக்கவும்: 2 டம்ளர் தண்ணீர் குடித்தேன்','आज़माएँ: 2 गिलास पानी पिया'],['Read replies aloud','பதில்களை சத்தமாக படி','जवाब ज़ोर से पढ़ें'],
+['Drank a glass of water','ஒரு டம்ளர் தண்ணீர் குடித்தேன்','एक गिलास पानी पिया'],['Slept 7 hours','7 மணி நேரம் தூங்கினேன்','7 घंटे सोया'],['Walked 30 min','30 நிமிடம் நடந்தேன்','30 मिनट टहला'],['What should I eat?','நான் என்ன சாப்பிடலாம்?','मुझे क्या खाना चाहिए?'],['I have a headache','தலைவலி இருக்கிறது','मुझे सिरदर्द है'],['Today’s summary','இன்றைய சுருக்கம்','आज का सारांश'],['Give me tips','குறிப்புகள் கொடு','मुझे सुझाव दें'],['I feel low','மனம் சோர்வாக இருக்கிறது','मन उदास है'],['I need to relax','நான் ரிலாக்ஸ் ஆக வேண்டும்','मुझे आराम चाहिए'],['Check my BMI','என் BMI பார்','मेरा BMI जाँचें'],
+['Add a medicine reminder','மருந்து நினைவூட்டல் சேர்','दवा रिमाइंडर जोड़ें'],['Medicine name','மருந்தின் பெயர்','दवा का नाम'],['Add','சேர்','जोड़ें'],['Allow phone notifications','அறிவிப்புகளை அனுமதி','नोटिफ़िकेशन अनुमति दें'],['Send test reminder','சோதனை நினைவூட்டல்','टेस्ट रिमाइंडर भेजें'],['Reminders fire while this page is open. If you haven’t confirmed a dose 15 minutes later, Nalam follows up.','இந்தப் பக்கம் திறந்திருக்கும் போது நினைவூட்டல்கள் வரும். 15 நிமிடத்தில் உறுதிப்படுத்தாவிட்டால் நலம் மீண்டும் நினைவூட்டும்.','यह पेज खुला होने पर रिमाइंडर आते हैं। 15 मिनट तक पुष्टि न होने पर नलम दोबारा याद दिलाएगा।'],['Mark taken','எடுத்தேன்','ले ली'],['Taken','எடுத்தாயிற்று','ली गई'],['Delete','நீக்கு','हटाएँ'],
+['Breakfast','காலை உணவு','नाश्ता'],['Lunch','மதிய உணவு','दोपहर का खाना'],['Dinner','இரவு உணவு','रात का खाना'],['Snack','சிற்றுண்டி','स्नैक'],['Show other ideas','வேறு யோசனைகள்','और विकल्प दिखाएँ'],['Log this meal','இந்த உணவை பதிவு செய்','यह भोजन दर्ज करें'],
+['Your profile','உங்கள் சுயவிவரம்','आपकी प्रोफ़ाइल'],['Used to personalize your water goal, tips, and meals.','தண்ணீர் இலக்கு, குறிப்புகள், உணவுகளை உங்களுக்கேற்ப மாற்ற உதவும்.','पानी के लक्ष्य, सुझाव और भोजन को आपके अनुसार बनाने के लिए।'],['Name','பெயர்','नाम'],['Age','வயது','उम्र'],['Weight (kg)','எடை (கிலோ)','वज़न (किग्रा)'],['Height (cm)','உயரம் (செ.மீ)','ऊँचाई (सेमी)'],['Goal','இலக்கு','लक्ष्य'],['Stay healthy','ஆரோக்கியமாக இருக்க','स्वस्थ रहना'],['Lose weight','எடை குறைக்க','वज़न घटाना'],['Gain weight','எடை கூட்ட','वज़न बढ़ाना'],['Control sugar','சர்க்கரை கட்டுப்பாடு','शुगर नियंत्रण'],['Food preference','உணவு விருப்பம்','भोजन पसंद'],['Vegetarian','சைவம்','शाकाहारी'],['Non-vegetarian','அசைவம்','मांसाहारी'],['Voice language','குரல் மொழி','आवाज़ की भाषा'],['Emergency contact number','அவசர தொடர்பு எண்','आपातकालीन संपर्क नंबर'],['Water nudges every 2 hours (8 AM to 8 PM)','ஒவ்வொரு 2 மணிநேரமும் தண்ணீர் நினைவூட்டல் (காலை 8 - இரவு 8)','हर 2 घंटे पानी की याद (सुबह 8 से रात 8)'],['Appearance','தோற்றம்','रूप-रंग'],['Mode','பயன்முறை','मोड'],['Auto','தானியங்கி','ऑटो'],['Light','ஒளி','लाइट'],['Dark','இருள்','डार्क'],['How is your mood today?','இன்று உங்கள் மனநிலை எப்படி இருக்கிறது?','आज आपका मूड कैसा है?'],['Nalam will match its colours to how you feel.','நீங்கள் உணர்வதற்கு ஏற்ப நலம் தன் நிறங்களை மாற்றும்.','आपके मूड के अनुसार नलम अपने रंग बदलेगा।'],['Skip for now','இப்போது வேண்டாம்','अभी छोड़ें'],['The app colour follows your mood. Update your mood in the Mind tab or when you open the app.','செயலியின் நிறம் உங்கள் மனநிலைக்கு ஏற்ப மாறும். மனம் தாவலில் அல்லது செயலியைத் திறக்கும் போது மனநிலையை பதிவு செய்யுங்கள்.','ऐप का रंग आपके मूड के अनुसार बदलता है। मन टैब में या ऐप खोलते समय अपना मूड दर्ज करें।'],
+['Pick a colour theme using the coloured dots at the top of the page.','பக்கத்தின் மேலே உள்ள வண்ணப் புள்ளிகளால் நிறத்தை தேர்வு செய்யுங்கள்.','पेज के ऊपर रंगीन बिंदुओं से रंग थीम चुनें।'],['Privacy','தனியுரிமை','गोपनीयता'],['Your health data stays in this browser on your device. Nothing is sent to a server. Turn off saving to keep data only until you close the page.','உங்கள் ஆரோக்கிய தகவல் உங்கள் சாதனத்தின் உலாவியிலேயே இருக்கும். எதுவும் சர்வருக்கு அனுப்பப்படாது. சேமிப்பை அணைத்தால் பக்கத்தை மூடும் வரை மட்டுமே தகவல் இருக்கும்.','आपका स्वास्थ्य डेटा आपके डिवाइस के ब्राउज़र में ही रहता है। कुछ भी सर्वर को नहीं भेजा जाता। सेव बंद करने पर डेटा पेज बंद होने तक ही रहेगा।'],['Save my data on this device','என் தகவலை இந்த சாதனத்தில் சேமி','मेरा डेटा इस डिवाइस पर सेव करें'],['Delete all my data','என் தகவல் அனைத்தையும் நீக்கு','मेरा सारा डेटा हटाएँ'],
+['Water','தண்ணீர்','पानी'],['Sleep','தூக்கம்','नींद'],['Movement','இயக்கம்','गतिविधि'],['+ Glass','+ டம்ளர்','+ गिलास'],['Log','பதிவு','दर्ज करें'],['+ 15 min','+ 15 நிமிடம்','+ 15 मिनट'],['Manage','நிர்வஹி','प्रबंधन'],['Tips for you','உங்களுக்கான குறிப்புகள்','आपके लिए सुझाव'],['Emergency','அவசரம்','आपातकाल'],['Call 108 (ambulance)','108 அழை (ஆம்புலன்ஸ்)','108 कॉल करें (एम्बुलेंस)'],['Call my contact','என் தொடர்பை அழை','मेरे संपर्क को कॉल करें'],['Add a family contact number in Profile.','சுயவிவரத்தில் குடும்ப தொடர்பு எண்ணை சேர்க்கவும்.','प्रोफ़ाइल में परिवार का संपर्क नंबर जोड़ें।'],['wellness','நலம்','वेलनेस'],
+['Last 7 days','கடந்த 7 நாட்கள்','पिछले 7 दिन'],['Fill with a sample week (demo)','மாதிரி வாரத்தை நிரப்பு (டெமோ)','नमूना सप्ताह भरें (डेमो)'],
+['How are you feeling?','நீங்கள் எப்படி உணர்கிறீர்கள்?','आप कैसा महसूस कर रहे हैं?'],['Tap how you feel to log it.','உணர்வை பதிவு செய்ய தொடவும்.','अपना मूड दर्ज करने के लिए दबाएँ।'],['Great','மிக நன்று','बहुत बढ़िया'],['Good','நன்று','अच्छा'],['Okay','பரவாயில்லை','ठीक-ठाक'],['Low','சோர்வு','उदास'],['Sad','வருத்தம்','दुखी'],['Guided breathing','வழிகாட்டும் சுவாசம்','निर्देशित श्वास'],['Start 1-minute breathing','1 நிமிட சுவாசம் தொடங்கு','1 मिनट श्वास शुरू करें'],['Ready','தயார்','तैयार'],['Breathe in','உள்ளிழு','साँस अंदर लें'],['Breathe out','வெளிவிடு','साँस बाहर छोड़ें'],['More therapies','மேலும் சிகிச்சை முறைகள்','और थेरेपी'],['Grounding 5-4-3-2-1','கிரவுண்டிங் 5-4-3-2-1','ग्राउंडिंग 5-4-3-2-1'],['Muscle relaxation','தசை தளர்வு','मांसपेशियों को आराम'],['Gratitude journal','நன்றி நாட்குறிப்பு','कृतज्ञता डायरी'],['Reframe a worry','கவலையை மாற்றி பார்','चिंता को नए नज़रिए से देखें'],['Calming sounds','அமைதியான ஒலிகள்','शांत ध्वनियाँ'],['Mini yoga','சிறு யோகா','मिनी योग'],['Affirmations','நேர்மறை வாக்கியங்கள்','सकारात्मक कथन'],['Nature','இயற்கை','प्रकृति'],['Music','இசை','संगीत'],['Rain','மழை','बारिश'],['Ocean waves','கடல் அலைகள்','समुद्र की लहरें'],['Bird song','பறவை ஒலி','पक्षियों का गीत'],['Deep calm','ஆழ்ந்த அமைதி','गहरी शांति'],['Bamboo flute','மூங்கில் புல்லாங்குழல்','बाँसुरी'],['Tanpura drone','தம்புரா','तानपूरा'],['Singing bowl','பாடும் கிண்ணம்','सिंगिंग बाउल'],['Wind chimes','காற்றுமணி','विंड चाइम्स'],['Soft piano','மென்மையான பியானோ','सॉफ्ट पियानो'],['Stop','நிறுத்து','रोकें'],['Start','தொடங்கு','शुरू करें'],['Next step','அடுத்த படி','अगला कदम'],['Finish','முடி','समाप्त'],['Save','சேமி','सेव करें'],['Another one','இன்னொன்று','एक और'],
+['Nalam gives general wellness guidance only. It is not a doctor and cannot diagnose. In an emergency, call 108 or your local emergency number.','நலம் பொதுவான ஆரோக்கிய வழிகாட்டுதலை மட்டுமே தருகிறது. இது மருத்துவர் அல்ல; நோயை கண்டறிய முடியாது. அவசரநிலையில் 108 அல்லது உங்கள் உள்ளூர் அவசர எண்ணை அழைக்கவும்.','नलम केवल सामान्य स्वास्थ्य मार्गदर्शन देता है। यह डॉक्टर नहीं है और निदान नहीं कर सकता। आपात स्थिति में 108 या अपने स्थानीय आपातकालीन नंबर पर कॉल करें।'],
+['Vanakkam! I’m Nalam, your health and lifestyle assistant. Tell me what you drank, how you slept, or how you feel, and I’ll keep track. Tap a suggestion below to start.','வணக்கம்! நான் நலம், உங்கள் ஆரோக்கிய உதவியாளர். என்ன குடித்தீர்கள், எப்படி தூங்கினீர்கள், எப்படி உணர்கிறீர்கள் என்று சொல்லுங்கள், நான் கணக்கு வைக்கிறேன். தொடங்க கீழே ஒரு பரிந்துரையை தொடவும்.','नमस्ते! मैं नलम हूँ, आपका स्वास्थ्य और जीवनशैली सहायक। बताइए आपने क्या पिया, कैसी नींद ली, कैसा महसूस कर रहे हैं, मैं हिसाब रखूँगा। शुरू करने के लिए नीचे कोई सुझाव दबाएँ।']
+].forEach(r=>{I18N.ta[r[0]]=r[1];I18N.hi[r[0]]=r[2]});
+const tmap=new WeakMap();
+function trText(n){const par=n.parentNode;if(!par||/^(SCRIPT|STYLE|TEXTAREA)$/.test(par.nodeName))return;let r=tmap.get(n);if(!r||n.nodeValue!==r.t)r={o:n.nodeValue,t:n.nodeValue};const k=r.o.trim(),d=I18N[S.p.ui];let t=r.o;if(k&&d&&d[k]){const i=r.o.indexOf(k);t=r.o.slice(0,i)+d[k]+r.o.slice(i+k.length)}if(n.nodeValue!==t)n.nodeValue=t;r.t=t;tmap.set(n,r)}
+function trAttr(el){['placeholder','aria-label','title'].forEach(a=>{if(!el.hasAttribute(a))return;el.__o=el.__o||{};let r=el.__o[a];const v=el.getAttribute(a);if(!r||v!==r.t)r={o:v,t:v};const d=I18N[S.p.ui],t=(d&&d[r.o])||r.o;if(v!==t)el.setAttribute(a,t);r.t=t;el.__o[a]=r})}
+function trTree(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),a=[];let n;while((n=w.nextNode()))a.push(n);a.forEach(trText);if(root.nodeType==1){trAttr(root);root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(trAttr)}}
+new MutationObserver(ms=>{ms.forEach(m=>{if(m.type=='characterData')trText(m.target);else m.addedNodes.forEach(n=>{if(n.nodeType==3)trText(n);else if(n.nodeType==1)trTree(n)})})}).observe(document.body,{childList:true,subtree:true,characterData:true});
+function setLang(l){S.p.ui=l;S.p.lang=l=='ta'?'ta-IN':l=='hi'?'hi-IN':'en-IN';document.documentElement.lang=l;trTree(document.body);renderMe();save()}
+$('#lng').value=S.p.ui||'en';$('#lng').onchange=e=>setLang(e.target.value);
+$('#pm').onchange=e=>{S.p.mode=e.target.value;applyTheme();save()};
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
+const MP={great:'sunset',good:'forest',okay:'ocean',low:'lavender',sad:'rose'};
+function setMood(k){L().mood=k;S.p.theme=MP[k]||'forest';applyTheme();save();renderAll()}
+function showMoodPop(){const p=$('#moodpop');$('#mrow').innerHTML=Object.entries(MOODS).map(([k,v])=>`<button data-act='pop' data-v='${k}'><span class='em2'>${v[0]}</span>${v[1]}</button>`).join('');p.hidden=false;const f=p.querySelector('button');if(f)f.focus()}
+$('#mskip').onclick=()=>{$('#moodpop').hidden=true};
+applyTheme();renderMe();greet();renderChat();renderAll();showMoodPop();document.documentElement.lang=S.p.ui||'en';trTree(document.body);tick();setInterval(tick,20000);
+</script>
+</body>
+</html>
